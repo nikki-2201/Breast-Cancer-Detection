@@ -1,0 +1,40 @@
+# Node.js
+node_modules/
+dist/
+build/
+.npm/
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local model weights and datasets
+*.pth
+*.zip
+*.csv
+Major_BC.pdf
+Paper draft 1.pdf
+doc .docx
+breast/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace

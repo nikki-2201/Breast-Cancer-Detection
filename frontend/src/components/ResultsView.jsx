@@ -6,8 +6,18 @@ import { ShieldCheck, AlertCircle, TrendingUp, Info } from 'lucide-react'
 const ResultsView = ({ result }) => {
   if (!result) return null
 
-  const isMalignant = result.prediction.toLowerCase() === 'malignant'
+  const status = result.status || (result.prediction.toLowerCase() === 'malignant' ? 'malignant' : 'benign')
+  const isMalignant = status === 'malignant'
+  const isNormal = status === 'normal'
   const confidence = result.confidence * 100
+  
+  const getStatusColor = () => {
+    if (isMalignant) return 'rose'
+    if (isNormal) return 'blue'
+    return 'emerald'
+  }
+
+  const color = getStatusColor()
   
   const chartData = Object.entries(result.probabilities).map(([key, value]) => ({
     name: key,
@@ -38,16 +48,16 @@ const ResultsView = ({ result }) => {
     >
       {/* Primary Result Card */}
       <motion.div variants={item} className="glass-card rounded-[2.5rem] p-10 relative overflow-hidden group shadow-2xl border-white/5">
-        <div className={`absolute -top-24 -right-24 w-64 h-64 blur-[80px] opacity-20 transition-all duration-1000 group-hover:opacity-40 ${isMalignant ? 'bg-rose-500' : 'bg-emerald-500'}`} />
+        <div className={`absolute -top-24 -right-24 w-64 h-64 blur-[80px] opacity-20 transition-all duration-1000 group-hover:opacity-40 ${isMalignant ? 'bg-rose-500' : (isNormal ? 'bg-blue-500' : 'bg-emerald-500')}`} />
         
         <div className="relative z-10">
           <div className="flex items-center gap-5 mb-8">
-            <div className={`p-4 rounded-[1.5rem] shadow-inner ${isMalignant ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20' : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'}`}>
-              {isMalignant ? <AlertCircle className="w-8 h-8" /> : <ShieldCheck className="w-8 h-8" />}
+            <div className={`p-4 rounded-[1.5rem] shadow-inner ${isMalignant ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20' : (isNormal ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20')}`}>
+              {isMalignant ? <AlertCircle className="w-8 h-8" /> : (isNormal ? <Info className="w-8 h-8" /> : <ShieldCheck className="w-8 h-8" />)}
             </div>
             <div>
               <p className="text-gray-400/60 text-xs font-bold uppercase tracking-[0.2em] mb-1">System Conclusion</p>
-              <h2 className={`text-5xl font-black font-['Outfit'] tracking-tighter ${isMalignant ? 'text-rose-500' : 'text-emerald-500'}`}>
+              <h2 className={`text-4xl md:text-5xl font-black font-['Outfit'] tracking-tighter ${isMalignant ? 'text-rose-500' : (isNormal ? 'text-blue-400' : 'text-emerald-500')}`}>
                 {result.prediction}
               </h2>
             </div>
@@ -66,19 +76,21 @@ const ResultsView = ({ result }) => {
                   initial={{ width: 0 }}
                   animate={{ width: `${confidence}%` }}
                   transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
-                  className={`h-full rounded-full shadow-[0_0_20px_rgba(0,0,0,0.5)] ${isMalignant ? 'bg-gradient-to-r from-rose-600 to-rose-400' : 'bg-gradient-to-r from-emerald-600 to-emerald-400'}`}
+                  className={`h-full rounded-full shadow-[0_0_20px_rgba(0,0,0,0.5)] ${isMalignant ? 'bg-gradient-to-r from-rose-600 to-rose-400' : (isNormal ? 'bg-gradient-to-r from-blue-600 to-blue-400' : 'bg-gradient-to-r from-emerald-600 to-emerald-400')}`}
                 />
               </div>
             </div>
 
             <div className="flex items-start gap-4 p-5 bg-white/[0.02] rounded-3xl border border-white/5 backdrop-blur-sm group-hover:bg-white/[0.04] transition-colors">
-              <div className="p-2 bg-blue-500/10 rounded-xl text-blue-400 mt-0.5">
+              <div className={`p-2 rounded-xl mt-0.5 ${isNormal ? 'bg-blue-500/10 text-blue-400' : (isMalignant ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400')}`}>
                 <Info className="w-5 h-5" />
               </div>
               <p className="text-[15px] text-gray-300/90 leading-relaxed font-medium">
                 {isMalignant 
-                  ? "Analysis detected abnormal cellular structures consistent with malignancy. This suggests further clinical investigation is necessary."
-                  : "The neural network identified patterns characteristic of healthy or benign tissue. Confidence levels are optimal for this classification."}
+                  ? "Analysis detected abnormal cellular structures consistent with malignancy. Further clinical investigation is highly recommended."
+                  : isNormal 
+                    ? "Inconclusive or Healthy patterns identified. Confidence levels suggest no significant signs of malignancy were detected."
+                    : "The neural network identified patterns characteristic of benign tissue. No signs of malignancy were detected in this analysis."}
               </p>
             </div>
           </div>

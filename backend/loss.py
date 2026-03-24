@@ -81,9 +81,11 @@ class SupConLoss(nn.Module):
         )
         mask = mask * logits_mask
 
-        # Compute log_prob
+        # Compute log_prob with numerical stability
         exp_logits = torch.exp(logits) * logits_mask
-        log_prob = logits - torch.log(exp_logits.sum(1, keepdim=True))
+        log_prob = logits - torch.log(exp_logits.sum(1, keepdim=True) + 1e-9)
+        # Better yet, use logsumexp if possible, but exp_logits is already masked.
+        # Adding a small epsilon 1e-9 is the simplest safe fix for the masked sum.
 
         # Compute mean of log-likelihood over positive samples
         mean_log_prob_pos = (mask * log_prob).sum(1) / mask.sum(1)

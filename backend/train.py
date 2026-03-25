@@ -38,7 +38,7 @@ def evaluate(model, loader, device):
     acc = accuracy_score(all_labels, all_preds)
     return acc
 
-def run_training(data_root="breast", batch_size=32, epochs=1, lr=0.00005):
+def run_training(data_root="breast", batch_size=32, epochs=6, lr=0.00005):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training on {device}")
     

@@ -6,7 +6,6 @@ import io
 
 app = FastAPI(title="Breast Cancer Detection API")
 
-# Enable CORS for frontend communication
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -15,7 +14,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize Predictor
 predictor = BreastCancerPredictor(model_path="best_hybrid_model.pth")
 
 @app.get("/")
